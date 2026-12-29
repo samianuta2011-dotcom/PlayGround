@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#101a13" />
+  <title>Protect the Grill from Zombies</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101a13'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Protect the Grill home"><span class="brand-mark">🔥</span><span>BACKYARD<br><b>LAST STAND</b></span></a>
+      <div class="wave-card"><span class="eyebrow">NIGHTFALL IN</span><strong id="wave-number">DAY 01</strong><span class="wave-sub" id="wave-status">BACKYARD SECURE</span></div>
+      <button class="icon-btn" id="sound-btn" title="Toggle sound">♫ <span>SOUND</span></button>
+    </header>
+    <section class="hud-left">
+      <div class="objective-card panel">
+        <div class="objective-head"><span class="dot pulse"></span><span class="eyebrow">PRIMARY OBJECTIVE</span><span class="badge">DEFEND</span></div>
+        <div class="objective-name">THE GRILL <span>✦</span></div>
+        <div class="health-line"><div class="bar"><i id="grill-health-bar"></i></div><b id="grill-health-text">100%</b></div>
+        <div class="health-caption"><span>GRILL INTEGRITY</span><span id="repair-hint">E TO REPAIR · 3 SCRAP</span></div>
+      </div>
+      <div class="resource-card panel"><span class="resource-icon">▣</span><div><span class="eyebrow">SALVAGED SCRAP</span><b id="scrap-count">0</b></div><button id="loot-btn" title="Search nearby supply crate">＋</button></div>
+    </section>
+    <section class="hud-right">
+      <div class="threat-card panel"><span class="eyebrow">THREATS ON YARD</span><strong id="threat-count">0</strong><div class="threat-dots" id="threat-dots"></div></div>
+      <div class="weapon-card panel"><div class="weapon-label"><span class="eyebrow">LOADOUT</span><span class="keycap">1 / 2</span></div><div class="weapon-name"><span id="weapon-icon">⚔</span><b id="weapon-name">GRILL FORK</b></div><div class="weapon-sub" id="weapon-sub">MELEE · READY</div><div class="weapon-switch"><button class="selected" data-weapon="melee">01 <span>FORK</span></button><button data-weapon="ranged">02 <span>SAUCE BLASTER</span></button></div></div>
+      <div class="player-health"><span>YOU</span><div class="bar"><i id="player-health-bar"></i></div><b id="player-health-text">100</b></div>
+    </section>
+    <div class="center-message" id="center-message"></div>
+    <div class="interact-prompt" id="interact-prompt"><span class="keycap">E</span><span id="prompt-text">INTERACT</span></div>
+    <div class="crosshair" id="crosshair"><i></i><i></i></div>
+    <footer class="bottom-hud">
+      <div class="controls-hint"><span class="keycap">WASD</span> MOVE <span class="sep">·</span><span class="keycap">SHIFT</span> SPRINT <span class="sep">·</span><span class="keycap">SPACE</span> JUMP <span class="sep">·</span><span class="keycap">E</span> INTERACT</div>
+      <div class="quick-actions"><button id="build-btn"><span>⌂</span> BUILD <kbd>B</kbd></button><button id="inventory-btn"><span>▤</span> PACK <kbd>TAB</kbd></button></div>
+    </footer>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+      <div class="mobile-actions"><button data-action="attack" class="action-attack">⚔<small>ATTACK</small></button><button data-action="jump">↟<small>JUMP</small></button><button data-action="sprint">»<small>RUN</small></button><button data-action="interact">E<small>USE</small></button><button data-action="build">⌂<small>BUILD</small></button></div>
+    </div>
+    <div class="overlay" id="start-overlay">
+      <div class="overlay-card start-card">
+        <div class="overline"><span class="dot pulse"></span> SURVIVAL SIMULATOR <span class="overline-line"></span> EST. 2025</div>
+        <h1>PROTECT THE<br><em>GRILL</em><span class="title-flame">🔥</span></h1>
+        <p class="intro">The neighborhood's gone feral. The burgers are almost done.<br>Hold the yard until sunrise.</p>
+        <div class="start-meta"><span>01 — 04 PLAYERS</span><span>∞ NIGHTS</span><span>NO REFUNDS</span></div>
+        <button class="primary-btn" id="start-btn"><span>DEFEND THE YARD</span><b>↗</b></button>
+        <div class="start-tip"><span>PC</span> WASD TO MOVE · MOUSE TO LOOK · CLICK TO ATTACK <span class="tip-divider">/</span> <span>MOBILE</span> LEFT STICK + ACTION BUTTONS</div>
+      </div>
+      <div class="overlay-stamp">BACKYARD<br>DEFENSE<br>DIVISION</div>
+    </div>
+    <div class="overlay hidden" id="build-overlay">
+      <div class="overlay-card small-card"><button class="close-btn" data-close>×</button><div class="overline">DEFENSE WORKSHOP <span class="overline-line"></span></div><h2>BUILD THE<br><em>PERIMETER</em></h2><p>Place a little something between dinner and the undead.</p><div class="build-options"><button data-build="barricade"><span class="build-symbol">▥</span><span><b>WOODEN BARRICADE</b><small>Slows and blocks zombies</small></span><strong>4 <small>SCRAP</small></strong></button><button data-build="spikes"><span class="build-symbol">⌁</span><span><b>GRILL-SPIKE TRAP</b><small>Hurts enemies who cross it</small></span><strong>6 <small>SCRAP</small></strong></button></div><div class="modal-foot">BUILD WHERE YOU'RE STANDING · ESC TO CLOSE</div></div>
+    </div>
+    <div class="overlay hidden" id="inventory-overlay"><div class="overlay-card small-card"><button class="close-btn" data-close>×</button><div class="overline">FIELD INVENTORY <span class="overline-line"></span></div><h2>YOUR<br><em>POCKETS</em></h2><div class="inventory-grid"><div><span>▣</span><b id="inventory-scrap">0</b><small>SCRAP</small></div><div><span>⚔</span><b>∞</b><small>GRILL FORK</small></div><div><span>♨</span><b>8</b><small>SAUCE SHOTS</small></div></div><div class="modal-foot">SALVAGE CRATES AROUND THE YARD TO FIND MORE SCRAP</div></div></div>
+    <div class="overlay hidden" id="end-overlay"><div class="overlay-card end-card"><div class="overline" id="end-kicker">NIGHT REPORT</div><h2 id="end-title">THE GRILL<br><em>IS COLD.</em></h2><p id="end-copy">The undead had a rare medium victory.</p><button class="primary-btn" id="restart-btn"><span>RUN IT BACK</span><b>↻</b></button></div></div>
+    <div class="toast" id="toast"></div>
+    <div class="radar"><div class="radar-label">YARD MAP <span>• LIVE</span></div><div class="radar-map"><i class="radar-player"></i><i class="radar-grill"></i><div id="radar-enemies"></div></div></div>
+  </main>
+</body>
+</html>
